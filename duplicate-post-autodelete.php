@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Optygraf - Duplicate Post Auto-Delete
+ * Plugin Name: Duplicate Post Auto-Delete
  * Plugin URI: https://optygraf.com
  * Description: When a post is published, automatically detects duplicates by title, removes the original, and updates the new post's publish date to the original's date.
  * Version: 1.0.0
