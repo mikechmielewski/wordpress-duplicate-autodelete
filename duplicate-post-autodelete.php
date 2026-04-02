@@ -1,9 +1,10 @@
 <?php
 /**
- * Plugin Name: Duplicate Post Auto-Delete
+ * Plugin Name: Optygraf - Duplicate Post Auto-Delete
+ * Plugin URI: https://optygraf.com
  * Description: When a post is published, automatically detects duplicates by title, removes the original, and updates the new post's publish date to the original's date.
  * Version: 1.0.0
- * Author: Mike Chmielewski
+ * Author: Michael Chmielewski
  * License: GPL-2.0-or-later
  * Network: true
  */
@@ -11,6 +12,92 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+/**
+ * Register the plugin under an "Optygraf" top-level admin menu.
+ */
+function dpad_admin_menu() {
+	global $menu;
+
+	// Add the shared Optygraf top-level menu only once.
+	$menu_slug = 'optygraf';
+	$menu_exists = false;
+	if ( is_array( $menu ) ) {
+		foreach ( $menu as $item ) {
+			if ( isset( $item[2] ) && $item[2] === $menu_slug ) {
+				$menu_exists = true;
+				break;
+			}
+		}
+	}
+
+	if ( ! $menu_exists ) {
+		add_menu_page(
+			'Optygraf',
+			'Optygraf',
+			'manage_options',
+			$menu_slug,
+			'dpad_settings_page',
+			'dashicons-admin-generic',
+			80
+		);
+	}
+
+	add_submenu_page(
+		$menu_slug,
+		'Duplicate Auto-Delete',
+		'Duplicate Auto-Delete',
+		'manage_options',
+		'dpad-settings',
+		'dpad_settings_page'
+	);
+}
+add_action( 'admin_menu', 'dpad_admin_menu' );
+
+/**
+ * Render the plugin settings / info page.
+ */
+function dpad_settings_page() {
+	?>
+	<div class="wrap">
+		<h1>Optygraf - Duplicate Post Auto-Delete</h1>
+		<p>This plugin is active. When a post is published, it automatically:</p>
+		<ol>
+			<li>Checks for an existing published post with the same title.</li>
+			<li>If found, deletes the original (older) post.</li>
+			<li>Updates the new post's publish date to match the original's date.</li>
+		</ol>
+		<p><strong>Author:</strong> Michael Chmielewski</p>
+		<p><strong>Version:</strong> 1.0.0</p>
+		<p>No configuration is required — the plugin works automatically on publish.</p>
+	</div>
+	<?php
+}
+
+/**
+ * On multisite, add the menu to the network admin as well.
+ */
+function dpad_network_admin_menu() {
+	add_menu_page(
+		'Optygraf',
+		'Optygraf',
+		'manage_network',
+		'optygraf',
+		'dpad_settings_page',
+		'dashicons-admin-generic',
+		80
+	);
+
+	add_submenu_page(
+		'optygraf',
+		'Duplicate Auto-Delete',
+		'Duplicate Auto-Delete',
+		'manage_network',
+		'dpad-settings',
+		'dpad_settings_page'
+	);
+}
+add_action( 'network_admin_menu', 'dpad_network_admin_menu' );
 
 /**
  * Handle duplicate detection when a post transitions to 'publish' status.
